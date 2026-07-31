@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bello Store | Cart</title>
+  <meta name="description" content="View and manage your cart items." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Primary navigation">
+      <a href="index.html#home" class="logo" aria-label="Bello Store Home">Bello Store</a>
+      <ul class="nav-links nav-links-static" id="primary-menu">
+        <li><a href="index.html#home">Home</a></li>
+        <li><a href="index.html#products">Categories</a></li>
+        <li><a href="cart.html">🛒 Cart <span id="cart-count">0</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="section-heading">
+        <h1>Your Cart</h1>
+        <p id="cart-state" aria-live="polite"></p>
+      </div>
+
+      <div class="cart-items-list" id="cart-items"></div>
+
+      <section class="product-purchase cart-summary-box" id="cart-summary" aria-label="Cart total">
+        <p class="cart-total-label">Total</p>
+        <p class="product-page-price cart-total-value" id="cart-total">RWF 0</p>
+        <p class="cart-whatsapp-note">You’ll confirm your order on WhatsApp</p>
+        <button id="whatsapp-order" class="btn btn-whatsapp" type="button">Order via WhatsApp</button>
+        <a class="whatsapp-link" data-wa-target data-product="Cart Order" href="#" hidden>WhatsApp Link</a>
+      </section>
+    </div>
+  </main>
+
+  <script src="cart-storage.js"></script>
+  <script src="cart-count.js"></script>
+  <script src="products.js"></script>
+  <script src="script.js"></script>
+  <script src="cart.js"></script>
+</body>
+</html>

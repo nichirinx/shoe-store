@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bello Store | Product Page</title>
+  <meta name="description" content="Product details and quick add-to-cart for Bello Store." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Primary navigation">
+      <a href="index.html#home" class="logo" aria-label="Bello Store Home">Bello Store</a>
+      <ul class="nav-links nav-links-static" id="primary-menu">
+        <li><a href="index.html#home">Home</a></li>
+        <li><a href="index.html#products">Products</a></li>
+        <li><a href="index.html#about">About</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+        <li><a href="cart.html">🛒 Cart <span id="cart-count">0</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="section">
+    <div class="container product-page">
+      <!-- Product Gallery -->
+      <section class="product-gallery" aria-label="Product gallery">
+        <div class="product-image product-main-image">
+          <img id="main-product-image" src="" alt="Selected product image" />
+        </div>
+      </section>
+
+      <!-- Product Information -->
+      <section class="product-info" aria-label="Product information">
+        <h1 id="main-product-name">Product Name</h1>
+        <p class="product-category-label" id="main-product-category">Category</p>
+        <p class="product-description" id="main-product-description"></p>
+      </section>
+
+      <!-- Purchase Section -->
+      <section class="product-purchase" aria-label="Purchase section">
+        <p class="product-page-price" id="main-product-price">RWF 0</p>
+        <p class="stock-status" id="stock-status">In Stock</p>
+        <div class="color-field" id="color-field">
+          <p class="color-label">Available Colors</p>
+          <div class="color-options" id="product-colors"></div>
+        </div>
+        <div class="size-field" id="size-field">
+          <label for="product-size">Size</label>
+          <select id="product-size" name="product-size"></select>
+        </div>
+        <div class="action-buttons">
+          <button class="btn btn-primary" id="add-to-cart-btn" type="button">Add to Cart</button>
+          <button class="btn btn-whatsapp" id="order-whatsapp-btn" type="button">Order on WhatsApp</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Related Products -->
+    <section class="section related-section" aria-labelledby="related-products-title">
+      <div class="container">
+        <div class="section-heading">
+          <h2 id="related-products-title">Related Products</h2>
+          <p>More from the same category</p>
+        </div>
+        <div class="product-grid" id="related-products-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer section">
+    <div class="container footer-grid">
+      <div>
+        <h3>Bello Store</h3>
+        <p>Quality footwear made accessible.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <ul class="footer-links" role="list">
+          <li><a href="index.html#home">Home</a></li>
+          <li><a href="index.html#products">Products</a></li>
+          <li><a href="index.html#about">About</a></li>
+          <li><a href="index.html#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <p>Phone: +250 7905 838 73</p>
+        <p>Instagram:@be.llo_rw_designer</p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <small>&copy; 2026 Bello Store. All rights reserved.</small>
+    </div>
+  </footer>
+
+  <script src="products.js"></script>
+  <script src="script.js"></script>
+  <script src="cart-storage.js"></script>
+  <script src="cart-count.js"></script>
+</body>
+</html>

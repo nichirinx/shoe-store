@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bello Store | Product</title>
+  <meta name="description" content="View product details at Bello Store." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Primary navigation">
+      <a href="index.html#home" class="logo" aria-label="Bello Store Home">Bello Store</a>
+      <ul class="nav-links nav-links-static" id="primary-menu">
+        <li><a href="index.html#home">Home</a></li>
+        <li><a href="index.html#products">Categories</a></li>
+        <li><a href="cart.html">🛒 Cart <span id="cart-count">0</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="section">
+    <div class="container product-page">
+      <section class="product-gallery" aria-label="Product image">
+        <div class="product-image product-main-image">
+          <img id="main-product-image" src="" alt="Product image" />
+        </div>
+      </section>
+
+      <section class="product-info" aria-label="Product information">
+        <h1 id="main-product-name">Loading...</h1>
+        <p class="product-category-label" id="main-product-category"></p>
+        <p class="product-description" id="main-product-description"></p>
+      </section>
+
+      <section class="product-purchase" aria-label="Purchase information">
+        <p class="product-page-price" id="main-product-price"></p>
+        <p class="stock-status" id="stock-status"></p>
+        <div class="color-field">
+          <p class="color-label">Available Colors</p>
+          <div class="color-options" id="product-colors"></div>
+        </div>
+        <div class="size-field">
+          <p class="color-label">Select Size</p>
+          <div class="size-options" id="product-sizes"></div>
+        </div>
+        <p id="selection-error" class="selection-error" aria-live="polite"></p>
+        <div id="product-cart-controls"></div>
+        <a class="whatsapp-link" href="https://wa.me/250790583873" hidden>WhatsApp Link</a>
+        <p id="product-state" aria-live="polite">Loading product...</p>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/12.7.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore-compat.js"></script>
+  <script src="firebase.js"></script>
+  <script src="cart-storage.js"></script>
+  <script src="product-detail.js"></script>
+  <script src="cart-count.js"></script>
+</body>
+</html>

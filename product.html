@@ -1,0 +1,421 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bello Store | Product</title>
+  <meta name="description" content="View product details at Bello Store." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Primary navigation">
+      <a href="index.html#home" class="logo" aria-label="Bello Store Home">Bello Store</a>
+      <ul class="nav-links nav-links-static" id="primary-menu">
+        <li><a href="index.html#home">Home</a></li>
+        <li><a href="index.html#products">Categories</a></li>
+        <li><a href="cart.html">🛒 Cart <span id="cart-count">0</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="section">
+    <div class="container product-page">
+      <section class="product-gallery" aria-label="Product image">
+        <div class="product-image product-main-image">
+          <img id="main-product-image" src="" alt="Product image" />
+        </div>
+      </section>
+
+      <section class="product-info" aria-label="Product information">
+        <h1 id="main-product-name">Loading...</h1>
+        <p class="product-category-label" id="main-product-category"></p>
+        <p class="product-description" id="main-product-description"></p>
+      </section>
+
+      <section class="product-purchase" aria-label="Purchase information">
+        <p class="product-page-price" id="main-product-price"></p>
+        <p class="stock-status" id="stock-status"></p>
+
+        <div class="color-field" id="color-field" hidden>
+          <p class="color-label">Available Colors</p>
+          <div class="color-options" id="product-colors"></div>
+        </div>
+
+        <div class="size-field" id="size-field" hidden>
+          <p class="color-label">Select Size</p>
+          <div class="size-options" id="product-sizes"></div>
+        </div>
+
+        <div class="action-buttons" id="quantity-controls">
+          <button class="btn btn-outline" id="decrease-qty" type="button" aria-label="Decrease quantity">-</button>
+          <p class="price" id="quantity-value">Quantity: 1</p>
+          <button class="btn btn-outline" id="increase-qty" type="button" aria-label="Increase quantity">+</button>
+        </div>
+
+        <p id="selection-error" class="selection-error" aria-live="polite"></p>
+
+        <div class="quick-order-actions" id="product-actions">
+          <button id="add-to-cart" class="btn btn-primary" type="button">Add to Cart</button>
+          <button id="order-via-whatsapp" class="btn btn-whatsapp" type="button">Order via WhatsApp</button>
+        </div>
+
+        <a class="whatsapp-link" href="https://wa.me/250790583873" hidden>WhatsApp Link</a>
+        <p id="product-state" aria-live="polite">Loading product...</p>
+        <p id="product-not-found" hidden>
+          Product not found.
+          <a class="btn btn-outline" href="index.html">Back to homepage</a>
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/12.7.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore-compat.js"></script>
+  <script src="firebase.js"></script>
+  <script src="cart-storage.js"></script>
+  <script src="cart-count.js"></script>
+
+  <script>
+    let activeProduct = null;
+    let selectedSize = null;
+    let selectedColor = null;
+    let quantity = 1;
+    let selectionError = "";
+
+    function setState(message, isError) {
+      const el = document.getElementById("product-state");
+      if (!el) return;
+      el.textContent = message;
+      el.style.color = isError ? "#b91c1c" : "#5f7280";
+    }
+
+    function setSelectionError(message) {
+      selectionError = message || "";
+      const errorEl = document.getElementById("selection-error");
+      if (!errorEl) return;
+      errorEl.textContent = selectionError;
+    }
+
+    function formatRwf(value) {
+      return `RWF ${Number(value || 0).toLocaleString("en-US")}`;
+    }
+
+    function isAccessoriesCategory(categoryValue) {
+      return String(categoryValue || "").trim().toLowerCase() === "accessories";
+    }
+
+    function getExistingWhatsAppNumber() {
+      const whatsappEl = document.querySelector(".whatsapp-link");
+      if (!whatsappEl) return null;
+
+      const href = whatsappEl.getAttribute("href") || "";
+      const waMatch = href.match(/wa\.me\/(\d+)/i);
+      if (waMatch && waMatch[1]) return waMatch[1];
+
+      const phoneMatch = href.match(/phone=(\d+)/i);
+      if (phoneMatch && phoneMatch[1]) return phoneMatch[1];
+
+      return null;
+    }
+
+    // Existing-pattern helper name required by current task.
+    async function getProductById(productId) {
+      const doc = await db.collection("products").doc(productId).get();
+      if (!doc.exists) return null;
+      return { id: doc.id, ...doc.data() };
+    }
+
+    function resolveSizes(product) {
+      const sizes = Array.isArray(product?.sizes)
+        ? product.sizes.map((s) => String(s).trim()).filter(Boolean)
+        : [];
+      return sizes;
+    }
+
+    function resolveColors(product) {
+      const colors = Array.isArray(product?.colors) ? product.colors : [];
+      return colors
+        .map((c) => (typeof c === "string" ? c : c?.name))
+        .map((name) => String(name || "").trim())
+        .filter(Boolean);
+    }
+
+    function hasValidSelection() {
+      if (!activeProduct) return false;
+
+      const sizes = resolveSizes(activeProduct);
+      const colors = resolveColors(activeProduct);
+
+      const needsSize = sizes.length > 0 && !isAccessoriesCategory(activeProduct.category);
+      const needsColor = colors.length > 0;
+
+      if (needsSize && !selectedSize) return false;
+      if (needsColor && !selectedColor) return false;
+      return true;
+    }
+
+    function buildWhatsAppMessage(product, qty, size, color) {
+      const sizeLine = size ? `  Size: ${size}\n` : "";
+      const colorLine = color ? `  Color: ${color}\n` : "";
+
+      return encodeURIComponent(`Hello, I want to order:\n\n- ${product.name || "Unnamed Product"}\n${sizeLine}${colorLine}  Quantity: ${qty}\n  Price: ${Number(product.price) || 0} RWF\n\nThank you.`);
+    }
+
+    function upsertCartItem(product, size, color, qty) {
+      const items = typeof window.getCart === "function" ? window.getCart() : [];
+
+      const existingIndex = items.findIndex(function (item) {
+        return (
+          String(item.id) === String(product.id) &&
+          String(item.size ?? "") === String(size ?? "") &&
+          String(item.color ?? "") === String(color ?? "")
+        );
+      });
+
+      if (existingIndex >= 0) {
+        items[existingIndex].quantity = (Number(items[existingIndex].quantity) || 0) + qty;
+      } else {
+        items.push({
+          id: String(product.id),
+          name: product.name || "Unnamed Product",
+          price: Number(product.price) || 0,
+          image: product.image || "",
+          quantity: qty,
+          size: size ?? null,
+          color: color ?? null
+        });
+      }
+
+      if (typeof window.saveCart === "function") {
+        window.saveCart(items);
+      }
+    }
+
+    // Uses existing function when available; compatible fallback otherwise.
+    function addToCartCompat(product, size, color, qty) {
+      if (typeof window.addToCart === "function") {
+        for (let i = 0; i < qty; i += 1) {
+          window.addToCart(product, size, color, qty);
+        }
+        return;
+      }
+
+      upsertCartItem(product, size, color, qty);
+    }
+
+    function renderColors(product) {
+      const field = document.getElementById("color-field");
+      const container = document.getElementById("product-colors");
+      if (!field || !container) return;
+
+      container.innerHTML = "";
+      const colors = resolveColors(product);
+
+      if (!colors.length) {
+        field.hidden = true;
+        selectedColor = null;
+        return;
+      }
+
+      field.hidden = false;
+
+      if (colors.length === 1 && !selectedColor) {
+        selectedColor = colors[0];
+      }
+
+      if (selectedColor && !colors.includes(selectedColor)) {
+        selectedColor = null;
+      }
+
+      colors.forEach(function (name) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "color-option";
+        btn.textContent = name;
+        btn.setAttribute("aria-pressed", String(selectedColor === name));
+        if (selectedColor === name) {
+          btn.classList.add("is-active");
+        }
+
+        btn.addEventListener("click", function () {
+          selectedColor = name;
+          renderColors(product);
+          setSelectionError("");
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
+    function renderSizes(product) {
+      const field = document.getElementById("size-field");
+      const container = document.getElementById("product-sizes");
+      if (!field || !container) return;
+
+      container.innerHTML = "";
+      const sizes = resolveSizes(product);
+
+      if (!sizes.length) {
+        field.hidden = true;
+        selectedSize = null;
+        return;
+      }
+
+      field.hidden = false;
+
+      if (selectedSize && !sizes.includes(selectedSize)) {
+        selectedSize = null;
+      }
+
+      sizes.forEach(function (size) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "size-option";
+        btn.textContent = size;
+        btn.setAttribute("aria-pressed", String(selectedSize === size));
+        if (selectedSize === size) {
+          btn.classList.add("is-active");
+        }
+
+        btn.addEventListener("click", function () {
+          selectedSize = size;
+          renderSizes(product);
+          setSelectionError("");
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
+    function renderProduct(product) {
+      const nameEl = document.getElementById("main-product-name");
+      const categoryEl = document.getElementById("main-product-category");
+      const descEl = document.getElementById("main-product-description");
+      const priceEl = document.getElementById("main-product-price");
+      const imageEl = document.getElementById("main-product-image");
+      const stockEl = document.getElementById("stock-status");
+
+      nameEl.textContent = product?.name || "Unnamed Product";
+      categoryEl.textContent = product?.category || "Uncategorized";
+      descEl.textContent = product?.description || "No description available.";
+      priceEl.textContent = formatRwf(product?.price);
+
+      if (product?.image) {
+        imageEl.src = product.image;
+        imageEl.alt = product?.name || "Product image";
+      } else {
+        imageEl.removeAttribute("src");
+        imageEl.alt = "No image available";
+      }
+
+      const inStock =
+        typeof product?.inStock === "boolean"
+          ? product.inStock
+          : product?.stock?.status === "in-stock";
+
+      stockEl.textContent = inStock ? "In Stock" : "Out of Stock";
+      stockEl.classList.remove("in-stock", "out-of-stock");
+      stockEl.classList.add(inStock ? "in-stock" : "out-of-stock");
+
+      renderColors(product);
+      renderSizes(product);
+    }
+
+    function renderQuantity() {
+      const qtyEl = document.getElementById("quantity-value");
+      if (!qtyEl) return;
+      qtyEl.textContent = `Quantity: ${quantity}`;
+    }
+
+    function showNotFound() {
+      setState("Product not found", true);
+      const nf = document.getElementById("product-not-found");
+      if (nf) nf.hidden = false;
+    }
+
+    async function loadProductPage() {
+      const params = new URLSearchParams(window.location.search);
+      const productId = params.get("id");
+
+      if (!productId) {
+        showNotFound();
+        return;
+      }
+
+      setState("Loading product...", false);
+
+      try {
+        const product = await getProductById(productId);
+        if (!product) {
+          showNotFound();
+          return;
+        }
+
+        activeProduct = product;
+        selectedSize = null;
+        selectedColor = null;
+        quantity = 1;
+        setSelectionError("");
+
+        renderProduct(product);
+        renderQuantity();
+        setState("", false);
+      } catch (_error) {
+        setState("Failed to load product", true);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      const decBtn = document.getElementById("decrease-qty");
+      const incBtn = document.getElementById("increase-qty");
+      const addBtn = document.getElementById("add-to-cart");
+      const waBtn = document.getElementById("order-via-whatsapp");
+
+      decBtn?.addEventListener("click", function () {
+        quantity = Math.max(1, quantity - 1);
+        renderQuantity();
+      });
+
+      incBtn?.addEventListener("click", function () {
+        quantity += 1;
+        renderQuantity();
+      });
+
+      addBtn?.addEventListener("click", function () {
+        if (!activeProduct) return;
+
+        if (!hasValidSelection()) {
+          setSelectionError("Please select a size and color to continue");
+          return;
+        }
+
+        addToCartCompat(activeProduct, selectedSize, selectedColor, quantity);
+        setSelectionError("");
+        setState("Added to cart", false);
+      });
+
+      waBtn?.addEventListener("click", function () {
+        if (!activeProduct) return;
+
+        if (!hasValidSelection()) {
+          setSelectionError("Please select a size and color to continue");
+          return;
+        }
+
+        const phoneNumber = getExistingWhatsAppNumber();
+        if (!phoneNumber) {
+          setState("WhatsApp contact not available", true);
+          return;
+        }
+
+        const message = buildWhatsAppMessage(activeProduct, quantity, selectedSize, selectedColor);
+        const url = `https://wa.me/${phoneNumber}?text=${message}`;
+        window.open(url, "_blank");
+      });
+
+      loadProductPage();
+    });
+  </script>
+</body>
+</html>

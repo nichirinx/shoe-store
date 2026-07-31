@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bello Store | Category</title>
+  <meta name="description" content="Browse products by category at Bello Store." />
+  <link rel="stylesheet" href="../../style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Primary navigation">
+      <a href="../../index.html#home" class="logo" aria-label="Bello Store Home">Bello Store</a>
+      <ul class="nav-links nav-links-static" id="primary-menu">
+        <li><a href="../../index.html#home">Home</a></li>
+        <li><a href="../../index.html#products">Categories</a></li>
+        <li><a href="../../index.html#contact">Contact</a></li>
+        <li><a href="../../cart.html">🛒 Cart <span id="cart-count">0</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="section" aria-labelledby="category-title">
+    <div class="container">
+      <div class="section-heading">
+        <h1 id="category-title">Category</h1>
+        <p id="category-status" aria-live="polite">Loading products...</p>
+      </div>
+      <div class="product-grid" id="category-products-grid"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer section" id="contact">
+    <div class="container footer-grid">
+      <div>
+        <h3>Bello Store</h3>
+        <p>Quality footwear made accessible.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <ul class="footer-links" role="list">
+          <li><a href="../../index.html#home">Home</a></li>
+          <li><a href="../../index.html#products">Categories</a></li>
+          <li><a href="../../index.html#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <p>Phone: +250 7905 838 73</p>
+        <p>Instagram:@be.llo_rw_designer</p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <small>&copy; 2026 Bello Store. All rights reserved.</small>
+    </div>
+  </footer>
+
+  <script src="https://www.gstatic.com/firebasejs/12.7.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore-compat.js"></script>
+  <script src="../../firebase.js"></script>
+  <script src="../category.js"></script>
+  <script src="../../cart-storage.js"></script>
+  <script src="../../cart-count.js"></script>
+</body>
+</html>
